@@ -173,3 +173,11 @@ ctx.on('choices/collect', (state) => {
 
 - 当前使用官方 `cordis@4.0.0-rc.9`（rc 阶段，API 可能微调；本项目已以实际类型定义为准）。
 - `rc` 版 `waterfall` 事件会丢失初始值，本工程统一用 `parallel` + 共享数组做聚合（见 `look` 指令与 `room-extras`）。
+
+
+## 许可
+
+- MIT，见 [LICENSE](LICENSE)。
+- MIT License —— 保留版权声明即可。
+
+<!-- 补写记账：cordis-text-game · 本段由 allin 仓 tools/publish_area_readme_sections.py 依据本仓自身事实补写 -->
