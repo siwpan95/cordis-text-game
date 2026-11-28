@@ -27,7 +27,10 @@ export const lookCommand = {
         lines.push(room.description)
         const items = ctx.world.getRoomItems(room.id)
         if (items.length) {
-          lines.push('地上：' + items.map((id) => ctx.world.getItem(id)?.name ?? id).join('、'))
+          const loose = items.filter((id) => ctx.world.getItem(id)?.takeable !== false)
+          const fixtures = items.filter((id) => ctx.world.getItem(id)?.takeable === false)
+          if (loose.length) lines.push('地上：' + loose.map((id) => ctx.world.getItem(id)?.name ?? id).join('、'))
+          if (fixtures.length) lines.push('此处有：' + fixtures.map((id) => ctx.world.getItem(id)?.name ?? id).join('、'))
         }
         const exits = room.exits ? Object.keys(room.exits) : []
         lines.push('出口：' + (exits.length ? exits.map(dirLabel).join('、') : '无'))

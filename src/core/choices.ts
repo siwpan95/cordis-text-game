@@ -14,7 +14,7 @@ import { dirLabel } from './directions'
  * 与键盘输入走完全相同的链路，游戏逻辑零改动。
  */
 export class ChoiceUI extends Service {
-  static inject = ['world', 'renderer', 'commands']
+  static inject = ['world', 'renderer', 'commands', 'npcs']
 
   constructor(ctx: Context) {
     super(ctx, 'choices')
@@ -36,13 +36,28 @@ export class ChoiceUI extends Service {
       if (def?.takeable === false) continue
       choices.push({ group: '拾取', label: `捡起${def?.name ?? id}`, command: `take ${id}` })
     }
+    // 细看：拿不动但有描述的陈设（发电机/抽屉这类谜题载体的入口）
+    for (const id of world.getRoomItems(world.currentRoom)) {
+      const def = world.getItem(id)
+      if (def && def.takeable === false) {
+        choices.push({ group: '细看', label: `细看${def.name}`, command: `examine ${id}` })
+      }
+    }
     // 使用：背包里「有行为」的物品（无 onUse 的仍可用键盘输入 use 摆弄）
     for (const id of world.inventory()) {
       const def = world.getItem(id)
       if (!def?.onUse) continue
       choices.push({ group: '使用', label: `使用${def.name}`, command: `use ${id}` })
     }
-    // 系统指令
+    // 对话：在场 NPC 的寒暄 + 已解锁话题（Ask/Tell，话题随剧情推进增多）
+    const npc = this.ctx.npcs?.npcIn(world.currentRoom)
+    if (npc) {
+      choices.push({ group: '对话', label: `和${npc.name}聊聊`, command: 'talk' })
+      for (const t of this.ctx.npcs.knownTopics(npc.id)) {
+        choices.push({ group: '对话', label: t.label, command: `ask ${t.topicId}` })
+      }
+    }
+    // 系统指令（按钮宜少：得分/存档这类低频操作留给键盘输入）
     choices.push({ group: '系统', label: '环顾四周', command: 'look' })
     choices.push({ group: '系统', label: '查看背包', command: 'inventory' })
     choices.push({ group: '系统', label: '帮助', command: 'help' })

@@ -12,3 +12,14 @@ export const DIR_LABEL: Record<string, string> = {
 export function dirLabel(dir: string): string {
   return DIR_LABEL[dir] ?? dir
 }
+
+/** 中文方向/简写 → exits 用的标准英文方向键；已是英文则原样返回 */
+export function zhDir(dir: string): string {
+  const ZH: Record<string, string> = {
+    '北': 'north', '南': 'south', '东': 'east', '西': 'west', '上': 'up', '下': 'down',
+    '北边': 'north', '南边': 'south', '东边': 'east', '西边': 'west',
+    '上面': 'up', '下面': 'down', '楼上': 'up', '楼下': 'down',
+    n: 'north', s: 'south', e: 'east', w: 'west', u: 'up', d: 'down',
+  }
+  return ZH[dir] ?? dir
+}

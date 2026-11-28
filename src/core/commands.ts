@@ -1,4 +1,5 @@
 import { Context, Service } from 'cordis'
+import { normalizeInput, hasCJK } from './zh'
 
 /** 一条指令的定义。每个指令本身就是一个插件向注册表注册的“内容”。 */
 export interface Command {
@@ -50,21 +51,31 @@ export class CommandRegistry extends Service {
     return [...new Set(this.commands.values())]
   }
 
-  /** 解析并派发一行玩家输入 */
-  async dispatch(input: string): Promise<void> {
+  /**
+   * 解析并派发一行玩家输入（入口先做中文归一化，链路内全为标准指令）。
+   * 返回是否听懂——听不懂的输入不消耗回合（经典 IF 惯例）。
+   */
+  async dispatch(raw: string): Promise<boolean> {
+    const input = normalizeInput(raw) ?? raw
     const tokens = input.trim().split(/\s+/).filter(Boolean)
-    if (!tokens.length) return
+    if (!tokens.length) return false
     let [verb, ...args] = tokens
     let cmd = this.commands.get(verb)
-    // 直接输入方向（north/n/...）时，路由到 go 指令
+    // 直接输入方向（north/n/北/南...）时，路由到 go 指令
     if (!cmd && DIRECTIONS.has(verb)) {
       args = [verb]
       cmd = this.commands.get('go')
     }
     if (!cmd) {
-      this.ctx.renderer.print(`未知指令：「${verb}」。输入 help 查看可用指令。`)
-      return
+      // IF 设计共识：报错要指明哪个词没听懂，而不是笼统的「不理解」
+      if (hasCJK(verb)) {
+        this.ctx.renderer.print(`「${verb}」这个词我没听懂。输入 help 或「指令」查看可用说法。`)
+      } else {
+        this.ctx.renderer.print(`未知指令：「${verb}」。输入 help 查看可用指令。`)
+      }
+      return false
     }
     await cmd.run(args)
+    return true
   }
 }

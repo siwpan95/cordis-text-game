@@ -10,6 +10,7 @@ export const mapPlugin = {
   name: 'content:map',
   inject: ['world'],
   apply(ctx: Context) {
+    ctx.world.setMeta('title', '迷 雾 地 窖')
     ctx.world.markStart('start')
 
     ctx.effect(() => ctx.world.defineRoom({
