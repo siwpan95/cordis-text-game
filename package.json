@@ -9,6 +9,7 @@
     "dev": "tsx watch src/index.ts",
     "test": "tsx src/smoke.ts",
     "smoke": "tsx src/smoke.ts",
+    "play": "tsx src/play.ts",
     "e2e": "node scripts/e2e-terminal.mjs",
     "build": "tsc -p tsconfig.json",
     "build:web": "esbuild src/web.ts --bundle --format=esm --platform=browser --target=es2022 --external:node:fs --outfile=public/game.js",

@@ -17,6 +17,7 @@
 npm install
 npm start          # 启动交互式文字游戏（终端，默认新剧情「雾角灯塔」）
 npm run dev        # 同 start，但带热重载（tsx watch）
+npm run play       # CLI 剧情实录：非交互跑完整个游戏流程并输出完整文字实录
 npm run smoke      # 非交互式冒烟测试：双剧情回归 + 中文 + 硬核 + 存档
 npm run e2e        # 终端版端到端：双剧情，编号菜单 + 文本/中文输入 + 退出流程
 npm run build      # tsc 类型检查 + 产出 dist/
@@ -32,6 +33,9 @@ GAME=cellar npm start           # 回到旧示例剧情「迷雾地窖」——�
 HARDCORE=1 npm start            # 硬核模式（油灯燃尽 + 潮汐 + 更短的风暴倒计时）
 HARDCORE=1 GAME=cellar npm start  # 组合无效：张力机制属于灯塔剧情
 npm start -- --hardcore         # 参数写法，等价 HARDCORE=1
+npm run play                    # 灯塔剧情实录（普通模式，真结局路线，52 回合）
+npm run play -- --hardcore      # 硬核模式实录（高效路线，42 回合内点亮）
+npm run play -- --cellar        # 旧剧情完整通关实录
 ```
 
 网页版：`npm run web` 后打开 http://localhost:8080；硬核模式用 `?hardcore` 开启。
@@ -81,6 +85,7 @@ cordis-text-game/
 ├─ src/
 │  ├─ index.ts / web.ts        # 终端 / 网页入口：各自传入渲染器类
 │  ├─ entry.ts                 # 共享挂载清单：核心服务→指令→剧情→存档→主循环
+│  ├─ play.ts                  # CLI 剧情实录：非交互跑通整个游戏流程（--cellar/--hardcore）
 │  ├─ smoke.ts                 # 非交互冒烟测试（CaptureRenderer，六组断言）
 │  ├─ core/                    # 核心「服务」插件（仍是插件）
 │  │  ├─ renderer.ts           #   Renderer 接口（渲染层抽象 + 可选 choose 能力）

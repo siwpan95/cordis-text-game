@@ -50,8 +50,9 @@ export class ScoreService extends Service {
     return 100
   }
 
-  /** 按分数给称号（结局展示用；剧情可覆盖 rankFor） */
+  /** 按分数给称号（结局展示用；剧情可覆盖 rankFor）；无计分剧情显示 — */
   rank(): string {
+    if (this.maxScore === 0) return '—'
     const p = this.percent()
     if (p >= 90) return '雾角镇传奇'
     if (p >= 70) return '称职的守塔人'
